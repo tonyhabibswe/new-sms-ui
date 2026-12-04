@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils'
 import EditableGradeCell from './editable-grade-cell'
 import GradesMobileList from './grades-mobile-list'
 import { algorithmLabel } from './categories-table'
-import { NeededGrade, SavedValue, formatPoints } from './what-if'
+import { NeededGrade, NeededHeading, SavedValue, formatPoints } from './what-if'
 
 const isLetterColumn = (col) => /letter/i.test(col.key)
 
@@ -264,10 +264,7 @@ export default function GradesGrid({
 
                 {whatIf && neededItem && (
                   <TableHead className="sticky right-0 z-40 h-auto min-w-[150px] border-l border-border bg-card px-4 py-3 align-bottom text-foreground shadow-[-8px_0_12px_-12px_rgba(45,46,50,0.35)]">
-                    Needed on
-                    <div className="mt-0.5 text-[13px] font-bold normal-case tracking-normal">
-                      {neededItem.label}
-                    </div>
+                    <NeededHeading label={neededItem.label} hasCurve={hasCurve} />
                   </TableHead>
                 )}
               </TableRow>
@@ -396,6 +393,7 @@ export default function GradesGrid({
                           row={shown}
                           maxPoints={neededItem.maxPoints}
                           ready={neededReady && shown !== row}
+                          hasCurve={hasCurve}
                         />
                       </TableCell>
                     )}
@@ -441,7 +439,7 @@ export default function GradesGrid({
             <span className="inline-flex items-center gap-2">
               <span className="font-semibold text-foreground">Needed on</span>
               The lowest score on that item that reaches the passing mark, with the
-              other grades as shown and the curve
+              other grades as shown{hasCurve && ', without the curve and with it'}
             </span>
           )}
         </div>
