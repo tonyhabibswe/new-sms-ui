@@ -207,16 +207,23 @@ While you try grades:
 
 **What each student needs to pass:**
 
-The **Needed on** column on the right shows the lowest score each student needs on one item to pass, counting their other grades as shown and the curve. Pick the item from the **Needed on** list above the table. SMS starts with the last item nobody has a grade for yet, usually the final exam.
+The **Needed on** column on the right shows the lowest score each student needs on one item to pass, counting their other grades as shown. Pick the item from the **Needed on** list above the table. SMS starts with the last item nobody has a grade for yet, usually the final exam.
+
+When the section has a curve, the column gives two answers side by side:
+
+- **No curve** - what the student needs for their final grade to reach the passing mark
+- **With curve** - what they need for their curved grade to reach it. The curve depends on the class average, so SMS counts that score in the average too
+
+Each answer reads one of these ways:
 
 - **54.65 / 100**, to reach 60 - the student needs at least 54.65 on that item
 - **Passing already**, even with 0 - the student passes whatever they get on it
 - **Can't pass**, 100 / 100 gives 57 - even full marks aren't enough, and 57 is the best they can reach
 - Students marked W, UW or I show their status instead
 
-In the table, each student's name also shows their major and passing mark, like "Computer Science · pass 60". When the section has a curve, the curved grade is what has to reach the passing mark.
+In the table, each student's name also shows their major and passing mark, like "Computer Science · pass 60".
 
-> **On a phone:** tap **"What-if"**, then pick an item at the top. Each card shows the student's grade and what they need on that item, and **"Reset"** is in the bar at the bottom.
+> **On a phone:** tap **"What-if"**, then pick an item at the top. Each card shows the student's grade and what they need on that item. With a curve, that's a **No curve** line and a **With curve** line. **"Reset"** is in the bar at the bottom.
 
 ---
 
