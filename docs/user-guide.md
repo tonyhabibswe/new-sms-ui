@@ -3,7 +3,7 @@
 ## Quick Start Guide
 
 **Version:** 2.0  
-**Last Updated:** October 28, 2026
+**Last Updated:** December 4, 2026
 
 ---
 
@@ -385,4 +385,4 @@ Need more help? Contact your institution's IT support team.
 
 **Thank you for using SMS!**
 
-_Version 2.0 | Last Updated: October 28, 2026_
+_Version 2.0 | Last Updated: December 4, 2026_
