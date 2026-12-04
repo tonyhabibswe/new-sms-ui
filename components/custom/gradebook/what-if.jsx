@@ -1,13 +1,23 @@
 'use client'
 
+import { Fragment } from 'react'
 import { CircleCheck, FlaskConical, Loader2, RotateCcw, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 // 70 -> "70", 62.5 -> "62.5", 54.65 -> "54.65"
 export const formatPoints = (value) => String(Number(Number(value).toFixed(2)))
 
 // Statuses whose final grade is replaced by a letter
 const STATUS_NAMES = { W: 'Withdrawn', UW: 'Unofficial withdrawal', I: 'Incomplete' }
+
+// With a curve there are two needed answers: for the final grade before the
+// curve, then for the curved grade. In the desktop table they sit side by side.
+// The heading and the cells share the grid so the two columns line up, and each
+// column has room for its widest answer ("Passing already") so the table
+// doesn't squeeze them together.
+const CURVE_LABELS = ['No curve', 'With curve']
+const CURVE_COLUMNS = 'grid grid-cols-[repeat(2,minmax(8.5rem,1fr))] gap-x-4'
 
 /**
  * The dark band above the grades in what-if mode: what it is, how many values
@@ -75,14 +85,49 @@ export function SavedValue({ children }) {
 }
 
 /**
- * The lowest grade a student needs on the chosen item to reach their passing
- * mark, as the API worked it out. For the desktop table.
+ * The heading of the desktop table's needed column. With a curve it also names
+ * the two columns under it.
  *
- * @param {Object} props.row - The previewed row, with needed and passingGrade
+ * @param {string} props.label - The chosen item's name
+ * @param {boolean} props.hasCurve - Whether the section's grades are curved
+ */
+export function NeededHeading({ label, hasCurve }) {
+  return (
+    <>
+      Needed on
+      <div className="mt-0.5 text-[13px] font-bold normal-case tracking-normal">{label}</div>
+      {hasCurve && (
+        <div className={cn(CURVE_COLUMNS, 'mt-1.5 text-[11px] text-faint')}>
+          {CURVE_LABELS.map((curveLabel) => (
+            <span key={curveLabel}>{curveLabel}</span>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+/**
+ * A student's needed answers: without the curve and with it when the section
+ * has a curve, otherwise the one. Null while any of them is on its way.
+ */
+const neededAnswers = (row, ready, hasCurve) => {
+  const answers = hasCurve ? [row.neededWithoutCurve, row.needed] : [row.needed]
+  return ready && answers.every(Boolean) ? answers : null
+}
+
+/**
+ * The lowest grade a student needs on the chosen item to reach their passing
+ * mark, as the API worked it out. For the desktop table. With a curve, the
+ * answer for the final grade before the curve sits next to the one for the
+ * curved grade.
+ *
+ * @param {Object} props.row - The previewed row, with needed, neededWithoutCurve and passingGrade
  * @param {number} props.maxPoints - The chosen item's max points
  * @param {boolean} props.ready - False while the answer for this item is on its way
+ * @param {boolean} props.hasCurve - Whether the section's grades are curved
  */
-export function NeededGrade({ row, maxPoints, ready }) {
+export function NeededGrade({ row, maxPoints, ready, hasCurve }) {
   if (row.finalGrade === null || row.finalGrade === undefined) {
     return (
       <span className="text-sm text-muted-foreground">
@@ -91,8 +136,8 @@ export function NeededGrade({ row, maxPoints, ready }) {
     )
   }
 
-  const needed = ready ? row.needed : null
-  if (!needed) {
+  const answers = neededAnswers(row, ready, hasCurve)
+  if (!answers) {
     return (
       <span className="text-muted-foreground" aria-label="Calculating">
         …
@@ -100,6 +145,26 @@ export function NeededGrade({ row, maxPoints, ready }) {
     )
   }
 
+  if (!hasCurve) {
+    return <NeededAnswer needed={answers[0]} maxPoints={maxPoints} passingGrade={row.passingGrade} />
+  }
+  return (
+    <div className={CURVE_COLUMNS}>
+      {answers.map((needed, index) => (
+        <div key={CURVE_LABELS[index]} className="whitespace-normal">
+          <span className="sr-only">{CURVE_LABELS[index]}: </span>
+          <NeededAnswer needed={needed} maxPoints={maxPoints} passingGrade={row.passingGrade} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * One needed answer in the desktop table: the grade, or that the student
+ * passes even with 0, or can't pass even with full marks.
+ */
+function NeededAnswer({ needed, maxPoints, passingGrade }) {
   const max = formatPoints(maxPoints)
   if (needed.status === 'passing') {
     return (
@@ -134,16 +199,17 @@ export function NeededGrade({ row, maxPoints, ready }) {
         </span>
       </span>
       <span className="block text-xs text-muted-foreground">
-        to reach {formatPoints(row.passingGrade)}
+        to reach {formatPoints(passingGrade)}
       </span>
     </>
   )
 }
 
 /**
- * The same answer as NeededGrade, as one line for a phone card.
+ * The same answers as NeededGrade, for a phone card: one line, or with a curve
+ * a line without it and a line with it.
  */
-export function NeededGradeLine({ row, maxPoints, ready }) {
+export function NeededGradeLine({ row, maxPoints, ready, hasCurve }) {
   if (row.finalGrade === null || row.finalGrade === undefined) {
     return (
       <span className="text-xs text-muted-foreground">
@@ -152,32 +218,60 @@ export function NeededGradeLine({ row, maxPoints, ready }) {
     )
   }
 
-  const needed = ready ? row.needed : null
-  if (!needed) {
+  const answers = neededAnswers(row, ready, hasCurve)
+  if (!answers) {
     return <span className="text-xs text-muted-foreground">Working out the needed grade…</span>
   }
 
+  if (!hasCurve) {
+    return (
+      <NeededAnswerLine needed={answers[0]} maxPoints={maxPoints} passingGrade={row.passingGrade} />
+    )
+  }
+  return (
+    <div className="grid grid-cols-[auto_1fr] items-start gap-x-2 gap-y-1">
+      {answers.map((needed, index) => (
+        <Fragment key={CURVE_LABELS[index]}>
+          <span className="text-xs text-muted-foreground">{CURVE_LABELS[index]}</span>
+          <NeededAnswerLine needed={needed} maxPoints={maxPoints} passingGrade={row.passingGrade} />
+        </Fragment>
+      ))}
+    </div>
+  )
+}
+
+/**
+ * One needed answer as a line for a phone card.
+ */
+function NeededAnswerLine({ needed, maxPoints, passingGrade }) {
   const max = formatPoints(maxPoints)
   if (needed.status === 'passing') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-        <CircleCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        Passing already, even with 0
+      <span className="inline-flex items-start gap-1 text-xs font-semibold text-primary">
+        <CircleCheck className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>
+          Passing already, <span className="whitespace-nowrap">even with 0</span>
+        </span>
       </span>
     )
   }
   if (needed.status === 'cannot') {
     return (
-      <span className="inline-flex items-center gap-1 text-xs font-semibold text-absent">
-        <TriangleAlert className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        Can&apos;t pass: {max} / {max} gives {formatPoints(needed.best)}
+      <span className="inline-flex items-start gap-1 text-xs font-semibold text-absent">
+        <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <span>
+          Can&apos;t pass:{' '}
+          <span className="whitespace-nowrap">
+            {max} / {max} gives {formatPoints(needed.best)}
+          </span>
+        </span>
       </span>
     )
   }
   return (
     <span className="text-xs text-foreground">
       Needs <strong>{formatPoints(needed.value)}</strong> to reach{' '}
-      {formatPoints(row.passingGrade)}
+      {formatPoints(passingGrade)}
     </span>
   )
 }

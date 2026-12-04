@@ -15,7 +15,8 @@ const formatGrade = (value) =>
  *
  * In what-if mode the item picked is also the one the needed grades are for.
  * Each row then shows the grade that's compared with the passing mark (the
- * curved one when the section has a curve) and what the student needs.
+ * curved one when the section has a curve) and what the student needs, with a
+ * curve both without it and with it.
  */
 export default function GradesMobileList({
   columns,
@@ -125,6 +126,7 @@ export default function GradesMobileList({
                       row={shown}
                       maxPoints={item.maxPoints}
                       ready={neededReady && shown !== row}
+                      hasCurve={hasCurve}
                     />
                   </>
                 ) : (
